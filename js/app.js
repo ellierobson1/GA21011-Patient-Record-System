@@ -166,7 +166,7 @@ function displayPatients() {
         });
     }
 
-   // Calculate the total pages, keeping at least one page when no records match
+    // Calculate the total pages, keeping at least one page when no records match
     const totalPages = Math.max(1, Math.ceil(patientsToDisplay.length / recordsPerPage));
 
     // Keep the current page within the available range of pages
@@ -289,7 +289,7 @@ function displayPatients() {
 
             patientHeading.textContent =
                 patient.firstName + " " + patient.lastName +
-                " — Patient ID: " + patient.patientId;
+                " - Patient ID: " + patient.patientId;
 
             details.appendChild(patientHeading);
 
