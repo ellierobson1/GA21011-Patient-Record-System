@@ -282,7 +282,6 @@ function displayPatients() {
 
             const details = document.createElement("div");
             details.classList.add("expanded-details");
-
             // Identify the patient within the expanded details
             const patientHeading = document.createElement("h4");
             patientHeading.classList.add("expanded-patient-heading");
