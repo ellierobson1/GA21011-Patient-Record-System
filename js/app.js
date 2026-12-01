@@ -98,9 +98,15 @@ function calculateAge(dateOfBirth) {
 function displayPatients() {
     patientList.innerHTML = "";
 
+    // Keep Show All updated when patient records change
+    if (recordsPerPageSelect.value === "all") {
+        recordsPerPage = Math.max(1, patients.length);
+    }
+
+    // Copy the patient array so sorting does not change the original order
     let patientsToDisplay = [...patients];
 
-    // Show only patients matching the combined search
+    // Show only patients matching the search
     if (matchingSearchIds !== null) {
         patientsToDisplay = patientsToDisplay.filter(function (patient) {
             return matchingSearchIds.includes(patient.patientId);
@@ -160,7 +166,7 @@ function displayPatients() {
         });
     }
 
-    // Calculate number of pages based on the number of patient records and records per page
+   // Calculate the total pages, keeping at least one page when no records match
     const totalPages = Math.max(1, Math.ceil(patientsToDisplay.length / recordsPerPage));
 
     // Keep the current page within the available range of pages
@@ -208,7 +214,7 @@ function displayPatients() {
             patientRow.classList.add("highlighted");
         }
 
-        // Create table cells using safe text content
+        // Display patient details as text rather than HTML
         const cellValues = [
             patient.patientId,
             patient.firstName + " " + patient.lastName,
@@ -254,7 +260,7 @@ function displayPatients() {
         patientList.appendChild(patientRow);
 
         // Show or hide the patient details when the "View Details" button is clicked
-        const viewDetailsButton = patientRow.querySelector(".view-details-button");
+        const viewDetailsButton = detailsButton;
         viewDetailsButton.setAttribute("aria-expanded", "false");
         viewDetailsButton.addEventListener("click", function () {
 
@@ -277,29 +283,59 @@ function displayPatients() {
             const details = document.createElement("div");
             details.classList.add("expanded-details");
 
-            // Create the content for the expanded patient details
-            const fields = [
-                ["Date of Birth", patient.dateOfBirth],
-                ["Height", patient.height != null ? patient.height + " cm" : "Not recorded"],
-                ["Weight", patient.weight != null ? patient.weight + " kg" : "Not recorded"],
-                ["Mobile", patient.mobile],
-                ["Email", patient.email],
-                ["Health Info", patient.healthInfo]
+            // Identify the patient within the expanded details
+            const patientHeading = document.createElement("h4");
+            patientHeading.classList.add("expanded-patient-heading");
+
+            patientHeading.textContent =
+                patient.firstName + " " + patient.lastName +
+                " — Patient ID: " + patient.patientId;
+
+            details.appendChild(patientHeading);
+
+            // Group expanded patient details into sections
+            const detailGroups = [
+                {
+                    title: "Personal & Contact Details",
+                    fields: [
+                        ["Date of Birth", patient.dateOfBirth],
+                        ["Mobile", patient.mobile],
+                        ["Email", patient.email]
+                    ]
+                },
+                {
+                    title: "Clinical Information",
+                    fields: [
+                        ["Height", patient.height != null ? patient.height + " cm" : "Not recorded"],
+                        ["Weight", patient.weight != null ? patient.weight + " kg" : "Not recorded"],
+                        ["Health Info", patient.healthInfo]
+                    ]
+                }
             ];
 
-            fields.forEach(function (field) {
-                const paragraph = document.createElement("p");
-                const label = document.createElement("strong");
+            detailGroups.forEach(function (group) {
+                const section = document.createElement("div");
+                section.classList.add("detail-group");
 
-                label.textContent = field[0] + ": ";
-                paragraph.appendChild(label);
-                paragraph.appendChild(
-                    document.createTextNode(field[1] || "Not recorded")
-                );
+                const heading = document.createElement("h4");
+                heading.textContent = group.title;
+                section.appendChild(heading);
 
-                details.appendChild(paragraph);
+                group.fields.forEach(function (field) {
+                    const paragraph = document.createElement("p");
+                    const label = document.createElement("strong");
+
+                    label.textContent = field[0] + ": ";
+                    paragraph.appendChild(label);
+                    paragraph.appendChild(
+                        document.createTextNode(field[1] || "Not recorded")
+                    );
+
+                    section.appendChild(paragraph);
+                });
+
+                details.appendChild(section);
             });
-
             detailCell.appendChild(details);
             detailRow.appendChild(detailCell);
 
@@ -319,8 +355,8 @@ function displayPatients() {
 // Change the number of patient records displayed per page
 recordsPerPageSelect.addEventListener("change", function () {
     recordsPerPage = this.value === "all"
-    ? Math.max(1, patients.length)
-    : Number(this.value);
+        ? Math.max(1, patients.length)
+        : Number(this.value);
 
     currentPage = 1;
     displayPatients();
@@ -469,7 +505,7 @@ function updateStatistics() {
         return patient.bmiCategory === "Obese";
     }).length;
 
-     // Calculate the percentage of patients in each BMI category
+    // Calculate the percentage of patients in each BMI category
     function calculatePercentage(count) {
         return patients.length === 0
             ? "0%"
@@ -479,8 +515,8 @@ function updateStatistics() {
     document.getElementById("underweightPercentage").textContent = calculatePercentage(Number(underweightCount.textContent));
     document.getElementById("normalPercentage").textContent = calculatePercentage(Number(normalCount.textContent));
     document.getElementById("overweightPercentage").textContent = calculatePercentage(Number(overweightCount.textContent));
-    document.getElementById("obesePercentage").textContent = calculatePercentage(Number(obeseCount.textContent));       
-    
+    document.getElementById("obesePercentage").textContent = calculatePercentage(Number(obeseCount.textContent));
+
 
 
     // Count female patients aged 50 or above
@@ -545,6 +581,7 @@ patientForm.addEventListener("submit", function (event) {
         return;
     }
 
+    // Allow letters, spaces, apostrophes and hyphens in names
     const namePattern = /^(?=.*[A-Za-z])[A-Za-z '-]+$/;
 
     if (!namePattern.test(firstName)) {
@@ -569,6 +606,7 @@ patientForm.addEventListener("submit", function (event) {
         document.getElementById("weight").focus();
         return;
     }
+    // Check that the mobile number starts with 07 and contains 11 digits
     const mobilePattern = /^07[0-9]{9}$/;
 
     if (!mobilePattern.test(mobile)) {
@@ -577,7 +615,7 @@ patientForm.addEventListener("submit", function (event) {
         return;
     }
 
-    // Validate email address
+    // Check that the email follows a valid format
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailPattern.test(email)) {
@@ -625,7 +663,7 @@ patientForm.addEventListener("submit", function (event) {
 
     let bmiCategory = "";
 
-    // Determine BMI category based on calculated BMI value
+    // Use BMI before rounding to work out the correct category
     if (bmi < 18.5) {
         bmiCategory = "Underweight";
     } else if (bmi < 25) {
@@ -696,8 +734,6 @@ patientForm.addEventListener("submit", function (event) {
 
     // Refresh the live search after adding or editing a patient
     manageId.dispatchEvent(new Event("input"));
-
-    displayPatients();
     updateStatistics();
 
     // Reset the form fields after submission
@@ -722,7 +758,7 @@ searchButton.addEventListener("click", function () {
     matchingSearchIds = null; // Clear the previous search results
     const idToFind = manageId.value.trim();
 
-    // Find patients whose ID, first name, surname or full name matches the searchd a patient whose patientId matches the input value
+    // Find patients whose ID, first name, surname or full name matches the search
     const matchingPatients = patients.filter(function (patient) {
         const searchTerm = idToFind.toLowerCase();
 
@@ -963,7 +999,7 @@ editButton.addEventListener("click", function () {
     document.getElementById("email").value = foundPatient.email;
     document.getElementById("healthInfo").value = foundPatient.healthInfo;
     document.getElementById("patientId").disabled = true;
-    editResult.textContent = "Patient found. You can now edit the details in the form above.";
+    editResult.textContent = "Patient details loaded into the form below. Make your changes and save.";
 });
 
 //Clears the form fields and gets rid of patient details updated message
@@ -1027,6 +1063,23 @@ navigationLinks.forEach(link => {
         });
 
         link.classList.add("active");
+    });
+});
+
+// Navigate to the Add Patient form using the quick action
+document.querySelector(".quick-add-button").addEventListener("click", function (event) {
+    if (editingPatientId !== null) {
+        event.preventDefault();
+        alert("Please save or cancel your current edit before adding a new patient.");
+        return;
+    }
+
+    navigationLinks.forEach(function (link) {
+        link.classList.remove("active");
+
+        if (link.getAttribute("href") === "#add-patient") {
+            link.classList.add("active");
+        }
     });
 });
 

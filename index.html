@@ -26,7 +26,8 @@
                 </div>
             </div>
 
-             <button class="logout-button" disabled>Log out</button>
+            <!-- Placeholder for log in/out status -->
+            <button class="logout-button" disabled>Log out</button>
 
         </div>
     </header>
@@ -136,7 +137,7 @@
 
                 </div>
 
-                <!-- Reset filters and sorting options -->
+                <!-- Reset search and filters or export patient records -->
                 <div class="control-group">
                     <button type="button" id="resetFiltersButton">Reset Search &amp; Filters</button>
                     <button type="button" id="exportCsvButton">Export CSV</button>
@@ -146,11 +147,18 @@
 
         </div>
 
+        <!-- Patient directory heading -->
+        <div class="directory-header">
+            <div>
+                <h3 class="directory-heading">Patient Directory</h3>
+                <p id="recordCount"></p>
+            </div>
 
-        <p id="recordCount"></p>
-
+            <a href="#add-patient" class="quick-add-button">+ Add Patient</a>
+        </div>
 
         <!-- Patient records table -->
+        <p class="table-scroll-note">Scroll across to view all patient details.</p>
         <div class="patient-table-container" id="records-table">
             <table id="patientTable" class="patient-table" aria-label="Patient records">
                 <thead>
